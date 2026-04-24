@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ping Pong Showcase</title>
+    <link rel="stylesheet" href="{{ url_for('serve_static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="animate">
+            <h1>Ping Pong AI</h1>
+            <p class="subtitle">Результаты обучения нейросети методом Q-Learning</p>
+        </header>
+
+        <div class="showcase-grid">
+            <!-- Graph Card -->
+            <div class="card animate delay-1">
+                <h2>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    График обучения
+                </h2>
+                <div class="media-container">
+                    <img src="/media/learning_curve.png" alt="Learning Curve">
+                </div>
+            </div>
+
+            <!-- Video Card -->
+            <div class="card animate delay-2">
+                <h2>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Демонстрация игры
+                </h2>
+                <div class="media-container">
+                    <video controls>
+                        <source src="/media/reinforcment ping pong.mp4" type="video/mp4">
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-section animate delay-3">
+            <button class="play-button" id="playBtn">
+                <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                Запустить AI
+            </button>
+            <p id="status" style="margin-top: 1rem; color: var(--text-secondary);"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('playBtn').addEventListener('click', async () => {
+            const status = document.getElementById('status');
+            status.textContent = 'Запуск игры...';
+            try {
+                const response = await fetch('/play', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    status.textContent = 'Игра запущена в отдельном окне!';
+                    setTimeout(() => { status.textContent = ''; }, 3000);
+                } else {
+                    status.textContent = 'Ошибка: ' + data.message;
+                }
+            } catch (err) {
+                status.textContent = 'Ошибка сети';
+            }
+        });
+    </script>
+</body>
+</html>
